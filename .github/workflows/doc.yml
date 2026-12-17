@@ -1,24 +1,12 @@
 name: Doc generation
-
-on:
-  push:
-    branches:
-    - master
-  pull_request:
-    branches:
-    - master
-
 jobs:
   run:
     runs-on: ubuntu-latest
-
     strategy:
       fail-fast: false
-
     defaults:
       run:
         shell: bash
-
     steps:
     - uses: actions/checkout@v4
     - name: Set up Python 3.11
@@ -28,17 +16,30 @@ jobs:
     - name: Setup Graphviz
       uses: ts-graphviz/setup-graphviz@v1
     - name: Install ProgressiVis + doc tools
-      run: |
-        python -m pip install -r doc/requirements_doc.txt
+      run: 'python -m pip install -r doc/requirements_doc.txt
+
         python -m pip install .
+
+        '
     - name: Make html
-      run: |
-        pushd doc
+      run: 'pushd doc
+
         make html
+
         popd
+
+        '
     - name: Upload doc
       if: always()
       uses: actions/upload-artifact@v4
       with:
         name: progressivis-doc
         path: doc/_build/
+'on':
+  push:
+    branches:
+    - master
+  pull_request:
+    branches:
+    - master
+  workflow_dispatch: null
